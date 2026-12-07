@@ -1,3 +1,7 @@
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/Mjz66666/token-radar/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/Mjz66666/token-radar/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
 # Launch Radar
 
 Launch Radar ranks eligible pre-token DeFi protocols by modeled market cap weighted by observed token prevalence. After generating the output, open its `dashboard/index.html` directly in a browser. The watchlist, model evidence, and seven-step farm plans work offline. Sort by clicking a column heading, or narrow the board by protocol name, category, chain, and minimum TVL. Clicking a protocol opens its valuation breakdown and plan.
