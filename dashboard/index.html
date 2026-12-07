@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar · DeFi watchlist</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="?" aria-label="Launch Radar home"><span class="mark" aria-hidden="true">⌖</span> Launch Radar</a><span class="status"><span class="dot"></span><span id="snapshot-date">Offline snapshot</span></span></div></header>
+<main class="wrap">
+<section id="board-view">
+  <div class="hero"><div><p class="kicker">DeFi watchlist</p><h1>Token Launch Radar</h1><p class="sub">Pre-token protocols ranked by implied market cap and observed cohort prevalence.</p></div><button class="help" id="model-button" type="button">How scores work ↗</button></div>
+  <div class="stats" id="board-stats"></div>
+  <section class="panel" aria-label="Ranked protocols">
+    <form class="toolbar" id="filters">
+      <label class="control"><span class="label">Search protocols</span><input id="search" type="search" placeholder="Protocol name"></label>
+      <label class="control"><span class="label">Category</span><select id="category"><option value="">All categories</option></select></label>
+      <label class="control"><span class="label">Chain</span><select id="chain"><option value="">All chains</option></select></label>
+      <label class="control"><span class="label">Min TVL (USD)</span><input id="min-tvl" type="number" min="0" step="any" placeholder="Any"></label>
+      <button class="clear" type="button" id="reset">Reset</button>
+    </form>
+    <div class="table-wrap">
+      <table aria-label="Token launch rankings"><thead><tr>
+        <th scope="col"><button data-sort="rank">Rank</button></th>
+        <th scope="col"><button data-sort="name">Protocol</button></th>
+        <th scope="col" class="hide-small"><button data-sort="category">Category</button></th>
+        <th scope="col" class="hide-small">Lead chain</th>
+        <th scope="col" class="number"><button data-sort="tvl">TVL</button></th>
+        <th scope="col" class="number"><button data-sort="impliedValue">Implied cap</button></th>
+        <th scope="col" class="number"><button data-sort="launchOdds">Launch odds</button></th>
+        <th scope="col" class="number"><button data-sort="expectedValue">Expected value</button></th>
+      </tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="footer"><span id="range" aria-live="polite"></span><div class="pager"><button type="button" class="page-button" id="prev">Previous</button><button type="button" class="page-button" id="next">Next</button></div></div>
+  </section>
+</section>
+<section id="detail-view" hidden></section>
+</main>
+<dialog id="model"><h2>How scores work</h2><p id="model-fit"></p><p>Launch odds are the share of comparable listings with a token, adjusted toward broader category and age rates. The snapshot provides no future launch window. Expected value is implied market cap multiplied by those odds.</p><form method="dialog"><button class="page-button">Close</button></form></dialog>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
