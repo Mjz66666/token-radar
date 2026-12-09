@@ -84,18 +84,20 @@ function render() {
 function showDetail(p) {
   const fit = 'ln(cap) = '+regression.intercept.toFixed(3)+(regression.slope<0?' − ':' + ')+Math.abs(regression.slope).toFixed(3)+' × ln(TVL)';
   const backUrl = viewHash(activeFilters());
+  const oddsLabel = pct(p.launchOdds) + (p.cohort.total ? '' : ' · prior only');
+  const observedTokens = p.cohort.total ? p.cohort.live+' of '+p.cohort.total
+    : 'No observations in this cell. The displayed rate comes entirely from ' + (p.ageDays===null ? 'the category prior.' : 'its prior.');
   byId('detail-view').innerHTML =
     '<a class="back" href="'+escape(backUrl)+'">← Back to rankings</a>'+
-    '<div class="hero detail-hero"><div><p class="kicker">Rank '+p.rank+' · '+escape(p.category)+'</p><h1 tabindex="-1">'+escape(p.name)+'</h1><p class="sub">'+escape(p.chains.join(' · ') || 'Chain data unavailable')+' · '+(p.ageDays===null?'Listing age unavailable':integer.format(p.ageDays)+' days since listing')+'</p></div></div>'+
-    '<div class="stats">'+head('Reported TVL',cash(p.tvl))+head('Implied market cap',cash(p.impliedValue))+head('Launch odds',pct(p.launchOdds))+head('Expected value',cash(p.expectedValue),true)+'</div>'+
+    '<div class="hero detail-hero"><div><p class="kicker">Rank '+p.rank+' · '+escape(p.category)+'</p><h1 tabindex="-1">'+escape(p.name)+'</h1><p class="sub">'+escape(p.chains.join(' · ') || 'Chain data unavailable')+' · '+(p.ageDays===null?'Listing age unreported':integer.format(p.ageDays)+' days since listing')+'</p></div></div>'+
+    '<div class="stats">'+head('Reported TVL',cash(p.tvl))+head('Model-implied cap (before odds)',cash(p.impliedValue))+head('Launch odds',oddsLabel)+head('Expected value',cash(p.expectedValue),true)+'</div>'+
     '<div class="detail-layout"><section class="panel box"><h2>Farm plan</h2><ol class="plan">'+p.farm_steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol></section>'+
     '<div class="stack"><section class="panel box"><h2>Valuation breakdown</h2>'+
-    facts([['TVL input',cash(p.tvl)],['Log–log fit',fit],['Implied cap × launch odds',cash(p.impliedValue)+' × '+pct(p.launchOdds)],['Expected market cap',cash(p.expectedValue)]])+
+    facts([['TVL input',cash(p.tvl)],['Log–log fit',fit],['Model-implied cap × launch odds',cash(p.impliedValue)+' × '+pct(p.launchOdds)],['Expected value',cash(p.expectedValue)]])+
     '</section><section class="panel box"><h2>Cohort evidence</h2>'+facts([
       ['Listing age band',p.ageBucket??'Unavailable'],
-      ['Observed tokens',p.cohort.total?p.cohort.live+' of '+p.cohort.total:'No dated peers in band'],
-      ['Prior rate',pct(p.cohortPrior)],
-      ['Description hint',p.incentiveHint??'None detected']
+      ['Observed tokens',observedTokens],
+      ['Prior rate',pct(p.cohortPrior)]
     ])+'<p class="note">The score uses the snapshot’s token prevalence. No launch date is estimated.</p></section></div></div>';
 }
 function viewHash(params) {

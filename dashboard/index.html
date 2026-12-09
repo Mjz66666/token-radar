@@ -10,7 +10,7 @@
 <header><div class="wrap top"><a class="brand" href="?" aria-label="Launch Radar home"><span class="mark" aria-hidden="true">⌖</span> Launch Radar</a><span class="status"><span class="dot"></span><span id="snapshot-date">Offline snapshot</span></span></div></header>
 <main class="wrap">
 <section id="board-view">
-  <div class="hero"><div><p class="kicker">DeFi watchlist</p><h1>Token Launch Radar</h1><p class="sub">Pre-token protocols ranked by implied market cap and observed cohort prevalence.</p></div><button class="help" id="model-button" type="button">How scores work ↗</button></div>
+  <div class="hero"><div><p class="kicker">DeFi watchlist</p><h1>Token Launch Radar</h1><p class="sub">Pre-token protocols ranked by expected value.</p></div><button class="help" id="model-button" type="button">How scores work ↗</button></div>
   <div class="stats" id="board-stats"></div>
   <section class="panel" aria-label="Ranked protocols">
     <form class="toolbar" id="filters">
@@ -25,9 +25,9 @@
         <th scope="col"><button data-sort="rank">Rank</button></th>
         <th scope="col"><button data-sort="name">Protocol</button></th>
         <th scope="col" class="hide-small"><button data-sort="category">Category</button></th>
-        <th scope="col" class="hide-small">Lead chain</th>
+        <th scope="col" class="hide-small">Chains</th>
         <th scope="col" class="number"><button data-sort="tvl">TVL</button></th>
-        <th scope="col" class="number"><button data-sort="impliedValue">Implied cap</button></th>
+        <th scope="col" class="number"><button data-sort="impliedValue">Model-implied cap</button></th>
         <th scope="col" class="number"><button data-sort="launchOdds">Launch odds</button></th>
         <th scope="col" class="number"><button data-sort="expectedValue">Expected value</button></th>
       </tr></thead><tbody id="rows"></tbody></table>
@@ -37,7 +37,7 @@
 </section>
 <section id="detail-view" hidden></section>
 </main>
-<dialog id="model"><h2>How scores work</h2><p id="model-fit"></p><p>Launch odds are the share of comparable listings with a token, adjusted toward broader category and age rates. The snapshot provides no future launch window. Expected value is implied market cap multiplied by those odds.</p><form method="dialog"><button class="page-button">Close</button></form></dialog>
+<dialog id="model"><h2>How scores work</h2><p id="model-fit"></p><p>Launch odds are the share of comparable listings with a token, adjusted toward broader category and age rates. The snapshot provides no future launch window.</p><p>Expected value is the model-implied cap multiplied by launch odds. The platform ranks by <code>implied_value_usd</code>, so <code>board.json</code> stores expected value in that field, rounded to whole dollars. <code>model_implied_value_usd</code> stores the model-implied cap before odds, also in whole dollars.</p><form method="dialog"><button class="page-button">Close</button></form></dialog>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>

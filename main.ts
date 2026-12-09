@@ -7,7 +7,7 @@ type Protocol = {
   id?: string | number; slug?: string; name?: string; symbol?: string;
   category?: string; chains?: string[]; chain?: string; chainTvls?: Record<string, number>;
   tvl?: number; mcap?: number; gecko_id?: string; cmcId?: string | number;
-  listedAt?: number | string; description?: string;
+  listedAt?: number | string;
 };
 type SnapshotProtocol = Protocol & {
   tvl_usd?: number; mcap_usd?: number | null; listed_at?: string | null;
@@ -89,16 +89,10 @@ const excluded = { exchange: 0, bridge: 0, wrappedOrStaked: 0, unusableTvl: 0 };
 function isWrappedOrStakedReference(p: Protocol) {
   const kind = category(p);
   if (/^(?:stablecoin wrapper|wrapped (?:tokens?|assets?)|anchor btc|restaked btc)$/i.test(kind)) return true;
-  const description = p.description ?? '';
   const name = p.name ?? '';
-  if (/\bwrapped\s+(?:staked\s+)?[A-Z][A-Z0-9]{1,9}\b/i.test(name)
-      && /\b(?:wrapper|wrapped asset|redeemable|underlying|representation)\b/i.test(description)) return true;
   if (!/^(?:liquid )?(?:re)?staking(?: pool)?$/i.test(kind)) return false;
-  if (/\b(?:liquid staking (?:token|derivative)|tokenized representation|validator stake pools?)\b/i.test(description)) return true;
   const assets = [...name.matchAll(/\b[A-Z][A-Z0-9]{1,9}\b/g)].map(match => match[0]);
-  if (assets.some(asset => knownSymbols.has(asset) && asset !== symbol(p))) return true;
-  return (p.chains ?? []).some(chain => chain.length >= 3 && description.toLowerCase().includes(chain.toLowerCase()))
-    && /\b(?:validator|non-custodial staking|native staking|staking rewards|staking derivative)\b/i.test(description);
+  return assets.some(asset => knownSymbols.has(asset) && asset !== symbol(p));
 }
 function referenceExclusion(p: Protocol): keyof typeof excluded | null {
   const kind = category(p);
@@ -200,7 +194,7 @@ function usage(kind: string): [string, string] {
   return ['Identify the primary workflow in the official docs and test its smallest reversible action, or use the testnet if offered.', 'Review the protocol’s published exit or cancellation procedure and log the actual transaction fees.'];
 }
 
-function farmPlan(p: Protocol, kind: string, chains: string[], days: number | null, signal: string | null) {
+function farmPlan(p: Protocol, kind: string, chains: string[], days: number | null) {
   const name = p.name || 'This protocol';
   const first = chains[0];
   const chainTvl = first ? p.chainTvls?.[first] : undefined;
@@ -208,9 +202,7 @@ function farmPlan(p: Protocol, kind: string, chains: string[], days: number | nu
   const [action, monitor] = usage(kind);
   return [
     `Verify the ${name} app and current ${kind} contracts against its official documentation. ${route}`,
-    signal
-      ? `The snapshot description mentions “${signal}.” Look for written eligibility, supported chains and whether the program is still active.`
-      : `Check ${name}’s official announcements for points, quests or an eligibility checker. The snapshot description provides no explicit incentive hint.`,
+    `Check ${name}’s official announcements for points, quests or an eligibility checker.`,
     `For ${name}’s ${kind} workflow${first ? ` on ${first}` : ''}, test the core action. ${action}`,
     `Compare your potential exit with ${name}’s ${dollars.format(p.tvl!)} in total TVL. Check liquidity for the specific asset or market used in your test and record the exit quote.`,
     `Save the wallet address, chain and transaction ID from the ${name} test. Reconcile them with official activity records if available.`,
@@ -228,17 +220,17 @@ function score(p: Protocol) {
   if (!slug || !positive(p.tvl)) throw new Error(`Cannot score ${name} without a snapshot slug and positive TVL`);
   const estimate = odds(kind, days);
   const impliedValue = Math.exp(intercept + slope * Math.log(p.tvl!));
-  const signal = p.description?.match(/\b(?:points? (?:program(?:me)?|campaign|season|system|rewards?)|(?:earn|earning|rewarded with|collect) (?:[\w-]+ ){0,2}points|airdrops?|incentive campaign|reward campaign|quests?)\b/i)?.[0] ?? null;
   const expectedValue = impliedValue * estimate.rate;
-  const plan = farmPlan(p, kind, chains, days, signal);
+  const plan = farmPlan(p, kind, chains, days);
   const farmSteps = plan.map(step => step.trim().slice(0, 600).trimEnd().padEnd(20, '.'));
   return {
     name, slug, category: kind, chains, tvl: p.tvl, ageDays: days,
     impliedValue, launchOdds: estimate.rate, expectedValue,
     implied_value_usd: Math.max(1, Math.round(expectedValue)),
+    model_implied_value_usd: Math.max(1, Math.round(impliedValue)),
     farmPlan: plan, farm_steps: farmSteps,
-    rationale: `${dollars.format(p.tvl!)} TVL implies ${dollars.format(impliedValue)}. ${kind}${estimate.band ? ` / ${estimate.band}, ${estimate.cohort.live} of ${estimate.cohort.total} with tokens` : ' portfolio, listing age unavailable'} → ${(estimate.rate * 100).toFixed(1)}% after smoothing.`,
-    cohort: estimate.cohort, ageBucket: estimate.band, cohortPrior: estimate.prior, incentiveHint: signal
+    rationale: `${dollars.format(p.tvl!)} TVL implies ${dollars.format(impliedValue)}. ${kind}${estimate.band ? ` / ${estimate.band}, ${estimate.cohort.live} of ${estimate.cohort.total} with tokens` : ' portfolio, listing age unavailable, odds are prior only'} → ${(estimate.rate * 100).toFixed(1)}% after smoothing.`,
+    cohort: estimate.cohort, ageBucket: estimate.band, cohortPrior: estimate.prior
   };
 }
 // Candidate selection is independent of the unchanged regression and cohort samples.
